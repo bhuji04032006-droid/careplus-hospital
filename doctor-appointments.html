@@ -1,4 +1,5 @@
- 
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,6 +31,10 @@ header {
     gap: 15px;
 }
 
+header h2 {
+    color: white;
+}
+
 header a {
     color: white;
     text-decoration: none;
@@ -58,7 +63,7 @@ h2 {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 750px;
+    min-width: 850px;
 }
 
 th, td {
@@ -79,17 +84,26 @@ th {
     color: #50358c;
 }
 
+.approve {
+    background: #26965b;
+    margin: 3px;
+}
+
+.reject {
+    background: #d94343;
+    margin: 3px;
+}
+
 button {
     border: none;
     padding: 8px 13px;
     border-radius: 6px;
     cursor: pointer;
     color: white;
-    background: #6c4ab6;
 }
 
 button:hover {
-    background: #50358c;
+    opacity: 0.85;
 }
 
 .back {
@@ -98,26 +112,35 @@ button:hover {
     color: #6c4ab6;
     text-decoration: none;
 }
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
 </style>
 </head>
 
 <body>
 
 <header>
-    <h2 style="color:white;margin:0;">CarePlus - Doctor</h2>
+    <h2>CarePlus - Doctor</h2>
     <nav>
         <a href="doctor-dashboard.html">Dashboard</a>
-        <a href="index.html">Logout</a>
+        <a href="index.html">Home</a>
     </nav>
 </header>
 
 <div class="container">
 
-    <a class="back" href="doctor-dashboard.html">← Back to Dashboard</a>
+    <a class="back" href="doctor-dashboard.html">
+        ← Back to Dashboard
+    </a>
 
     <h2>Patient Appointments</h2>
 
     <div class="table-box">
+
         <table>
             <thead>
                 <tr>
@@ -132,83 +155,120 @@ button:hover {
             </thead>
 
             <tbody id="appointmentTable">
-                <tr>
-                    <td colspan="7">Loading appointments...</td>
-                </tr>
             </tbody>
+
         </table>
+
     </div>
 
 </div>
 
 <script>
-async function loadAppointments() {
+
+function loadAppointments() {
+
     const table = document.getElementById("appointmentTable");
 
-    try {
-        const response = await fetch("/api/appointments");
+    let appointments = JSON.parse(
+        localStorage.getItem("appointments") || "[]"
+    );
 
-        if (!response.ok) {
-            throw new Error("Unable to load appointments");
-        }
+    table.innerHTML = "";
 
-        const appointments = await response.json();
+    if (appointments.length === 0) {
 
-        if (!Array.isArray(appointments) || appointments.length === 0) {
-            table.innerHTML = `
-                <tr>
-                    <td colspan="7">No appointments found.</td>
-                </tr>`;
-            return;
-        }
-
-        table.innerHTML = "";
-
-        appointments.forEach(appointment => {
-            const row = document.createElement("tr");
-
-            const values = [
-                appointment.id ?? "-",
-                appointment.patientName ?? appointment.patient?.name ?? "-",
-                appointment.doctorName ?? appointment.doctor?.name ?? "-",
-                appointment.appointmentDate ?? appointment.date ?? "-",
-                appointment.appointmentTime ?? appointment.time ?? "-",
-                appointment.status ?? "Pending"
-            ];
-
-            values.forEach((value, index) => {
-                const cell = document.createElement("td");
-
-                if (index === 5) {
-                    const span = document.createElement("span");
-                    span.className = "status";
-                    span.textContent = value;
-                    cell.appendChild(span);
-                } else {
-                    cell.textContent = value;
-                }
-
-                row.appendChild(cell);
-            });
-
-            const actionCell = document.createElement("td");
-            actionCell.textContent = "View";
-            row.appendChild(actionCell);
-
-            table.appendChild(row);
-        });
-
-    } catch (error) {
-        console.error(error);
         table.innerHTML = `
             <tr>
-                <td colspan="7">Unable to load appointments. Please check the server.</td>
-            </tr>`;
+                <td colspan="7" class="empty">
+                    No appointments found.
+                </td>
+            </tr>
+        `;
+
+        return;
     }
+
+    appointments.forEach((appointment, index) => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            appointment.id ?? index + 1,
+            appointment.patientName ?? appointment.name ?? "-",
+            appointment.doctorName ?? appointment.doctor ?? "-",
+            appointment.appointmentDate ?? appointment.date ?? "-",
+            appointment.appointmentTime ?? appointment.time ?? "-",
+            appointment.status ?? "Pending"
+        ];
+
+        values.forEach((value, i) => {
+
+            const cell = document.createElement("td");
+
+            if (i === 5) {
+
+                const span = document.createElement("span");
+                span.className = "status";
+                span.textContent = value;
+
+                cell.appendChild(span);
+
+            } else {
+
+                cell.textContent = value;
+
+            }
+
+            row.appendChild(cell);
+
+        });
+
+        const actionCell = document.createElement("td");
+
+        const approveButton = document.createElement("button");
+        approveButton.textContent = "Approve";
+        approveButton.className = "approve";
+        approveButton.onclick = () => updateStatus(index, "Approved");
+
+        const rejectButton = document.createElement("button");
+        rejectButton.textContent = "Reject";
+        rejectButton.className = "reject";
+        rejectButton.onclick = () => updateStatus(index, "Rejected");
+
+        actionCell.appendChild(approveButton);
+        actionCell.appendChild(rejectButton);
+
+        row.appendChild(actionCell);
+
+        table.appendChild(row);
+
+    });
+
+}
+
+function updateStatus(index, status) {
+
+    let appointments = JSON.parse(
+        localStorage.getItem("appointments") || "[]"
+    );
+
+    appointments[index].status = status;
+
+    localStorage.setItem(
+        "appointments",
+        JSON.stringify(appointments)
+    );
+
+    loadAppointments();
+
+    alert("Appointment " + status + " Successfully!");
+
 }
 
 loadAppointments();
+
 </script>
 
 </body>
 </html>
+```
