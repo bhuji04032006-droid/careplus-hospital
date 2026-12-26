@@ -1,0 +1,214 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarePlus - Patient Appointments</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f8f7ff;
+    color: #292044;
+}
+
+header {
+    background: #6c4ab6;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    margin-left: 18px;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #50358c;
+}
+
+.table-box {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #ddd;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+th {
+    background: #eee8ff;
+    color: #50358c;
+}
+
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #eee8ff;
+    color: #50358c;
+}
+
+button {
+    border: none;
+    padding: 8px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    background: #6c4ab6;
+}
+
+button:hover {
+    background: #50358c;
+}
+
+.back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #6c4ab6;
+    text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2 style="color:white;margin:0;">CarePlus - Doctor</h2>
+    <nav>
+        <a href="doctor-dashboard.html">Dashboard</a>
+        <a href="index.html">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <a class="back" href="doctor-dashboard.html">← Back to Dashboard</a>
+
+    <h2>Patient Appointments</h2>
+
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>Appointment ID</th>
+                    <th>Patient Name</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="appointmentTable">
+                <tr>
+                    <td colspan="7">Loading appointments...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+async function loadAppointments() {
+    const table = document.getElementById("appointmentTable");
+
+    try {
+        const response = await fetch("/api/appointments");
+
+        if (!response.ok) {
+            throw new Error("Unable to load appointments");
+        }
+
+        const appointments = await response.json();
+
+        if (!Array.isArray(appointments) || appointments.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="7">No appointments found.</td>
+                </tr>`;
+            return;
+        }
+
+        table.innerHTML = "";
+
+        appointments.forEach(appointment => {
+            const row = document.createElement("tr");
+
+            const values = [
+                appointment.id ?? "-",
+                appointment.patientName ?? appointment.patient?.name ?? "-",
+                appointment.doctorName ?? appointment.doctor?.name ?? "-",
+                appointment.appointmentDate ?? appointment.date ?? "-",
+                appointment.appointmentTime ?? appointment.time ?? "-",
+                appointment.status ?? "Pending"
+            ];
+
+            values.forEach((value, index) => {
+                const cell = document.createElement("td");
+
+                if (index === 5) {
+                    const span = document.createElement("span");
+                    span.className = "status";
+                    span.textContent = value;
+                    cell.appendChild(span);
+                } else {
+                    cell.textContent = value;
+                }
+
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+            actionCell.textContent = "View";
+            row.appendChild(actionCell);
+
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error(error);
+        table.innerHTML = `
+            <tr>
+                <td colspan="7">Unable to load appointments. Please check the server.</td>
+            </tr>`;
+    }
+}
+
+loadAppointments();
+</script>
+
+</body>
+</html>

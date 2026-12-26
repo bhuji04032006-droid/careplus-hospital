@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarePlus - Video Consultation</title>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f8f7ff;
+    color: #292044;
+}
+
+header {
+    background: #6c4ab6;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    margin-left: 18px;
+}
+
+.container {
+    width: 90%;
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+.back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #6c4ab6;
+    text-decoration: none;
+}
+
+h2 {
+    color: #50358c;
+    margin-bottom: 20px;
+}
+
+.video-box {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #ddd;
+}
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+}
+
+.video-card {
+    background: #eee8ff;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+video {
+    width: 100%;
+    height: 250px;
+    background: #211936;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.video-card h3 {
+    margin-bottom: 10px;
+    color: #50358c;
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #6c4ab6;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #50358c;
+}
+
+.end {
+    background: #d93650;
+}
+
+.end:hover {
+    background: #a91e35;
+}
+
+.info {
+    background: #f4f0ff;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    line-height: 1.7;
+}
+
+#status {
+    margin-top: 18px;
+    font-weight: bold;
+    color: #50358c;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2 style="color:white;margin:0;">CarePlus - Doctor</h2>
+    <nav>
+        <a href="doctor-dashboard.html">Dashboard</a>
+        <a href="index.html">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <a class="back" href="doctor-dashboard.html">← Back to Dashboard</a>
+
+    <h2>Video Consultation</h2>
+
+    <div class="video-box">
+
+        <div class="info">
+            <strong>Doctor Consultation ID:</strong>
+            <span id="doctorId">Connecting...</span>
+            <button type="button" id="copyBtn">Copy ID</button>
+            <p>Patient indha ID-ai enter pannina video call connect aagum.</p>
+        </div>
+
+        <div class="video-grid">
+
+            <div class="video-card">
+                <h3>Doctor Camera</h3>
+                <video id="localVideo" autoplay muted playsinline></video>
+            </div>
+
+            <div class="video-card">
+                <h3>Patient Camera</h3>
+                <video id="remoteVideo" autoplay playsinline></video>
+            </div>
+
+        </div>
+
+        <div class="controls">
+            <button type="button" id="cameraBtn">Turn Camera Off</button>
+            <button type="button" id="micBtn">Mute Microphone</button>
+            <button type="button" class="end" id="endBtn">End Call</button>
+        </div>
+
+        <p id="status">Initializing consultation...</p>
+
+    </div>
+</div>
+
+<script>
+let doctorPeer = null;
+let localStream = null;
+let currentCall = null;
+
+const statusText = document.getElementById("status");
+const doctorIdText = document.getElementById("doctorId");
+const localVideo = document.getElementById("localVideo");
+const remoteVideo = document.getElementById("remoteVideo");
+
+async function startConsultation() {
+    try {
+        if (typeof Peer === "undefined") {
+            throw new Error("PeerJS library could not be loaded. Check your internet connection.");
+        }
+
+        statusText.textContent = "Requesting camera and microphone permission...";
+
+        localStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: true
+        });
+
+        localVideo.srcObject = localStream;
+
+        // Patient dashboard-la use pannura doctor ID idhuve irukkanum.
+        doctorPeer = new Peer("doctor123");
+
+        doctorPeer.on("open", function(id) {
+            doctorIdText.textContent = id;
+            statusText.textContent = "Ready. Waiting for patient to join...";
+        });
+
+        doctorPeer.on("call", function(call) {
+            statusText.textContent = "Patient is calling. Connecting...";
+
+            currentCall = call;
+            call.answer(localStream);
+
+            call.on("stream", function(patientStream) {
+                remoteVideo.srcObject = patientStream;
+                statusText.textContent = "Video consultation connected.";
+            });
+
+            call.on("close", function() {
+                remoteVideo.srcObject = null;
+                currentCall = null;
+                statusText.textContent = "Patient disconnected.";
+            });
+
+            call.on("error", function(error) {
+                statusText.textContent = "Call error: " + error.message;
+            });
+        });
+
+        doctorPeer.on("error", function(error) {
+            statusText.textContent = "Connection error: " + error.message;
+        });
+
+    } catch (error) {
+        console.error(error);
+        statusText.textContent = "Error: " + error.message;
+    }
+}
+
+document.getElementById("copyBtn").addEventListener("click", async function() {
+    const id = doctorIdText.textContent;
+
+    if (!id || id === "Connecting...") {
+        statusText.textContent = "Doctor ID is not ready yet.";
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(id);
+        statusText.textContent = "Doctor ID copied successfully.";
+    } catch (error) {
+        statusText.textContent = "Unable to copy ID. Please copy it manually.";
+    }
+});
+
+document.getElementById("cameraBtn").addEventListener("click", function() {
+    if (!localStream) return;
+
+    const track = localStream.getVideoTracks()[0];
+    if (!track) return;
+
+    track.enabled = !track.enabled;
+    this.textContent = track.enabled ? "Turn Camera Off" : "Turn Camera On";
+});
+
+document.getElementById("micBtn").addEventListener("click", function() {
+    if (!localStream) return;
+
+    const track = localStream.getAudioTracks()[0];
+    if (!track) return;
+
+    track.enabled = !track.enabled;
+    this.textContent = track.enabled ? "Mute Microphone" : "Unmute Microphone";
+});
+
+document.getElementById("endBtn").addEventListener("click", function() {
+    if (currentCall) {
+        currentCall.close();
+        currentCall = null;
+    }
+
+    if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+    }
+
+    localVideo.srcObject = null;
+    remoteVideo.srcObject = null;
+
+    if (doctorPeer) {
+        doctorPeer.destroy();
+        doctorPeer = null;
+    }
+
+    doctorIdText.textContent = "Disconnected";
+    statusText.textContent = "Consultation ended.";
+});
+
+startConsultation();
+
+window.addEventListener("beforeunload", function() {
+    if (currentCall) currentCall.close();
+    if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+    }
+    if (doctorPeer) doctorPeer.destroy();
+});
+</script>
+
+</body>
+</html>

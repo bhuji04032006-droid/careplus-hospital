@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarePlus - Doctor Registration</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f5f1ff;
+    padding: 25px;
+}
+
+.register-box {
+    width: 430px;
+    background: white;
+    padding: 32px;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px rgba(70,40,120,0.12);
+}
+
+h1 {
+    text-align: center;
+    color: #7045c5;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+    color: #292044;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 17px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    background: #7045c5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #56349e;
+}
+
+#message {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.back {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #7045c5;
+    text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="register-box">
+
+    <h1>CarePlus 💜</h1>
+    <p class="subtitle">Doctor Registration</p>
+
+    <form id="doctorForm">
+
+        <label>Doctor Name</label>
+        <input type="text" id="doctorName" required>
+
+        <label>Email Address</label>
+        <input type="email" id="email" required>
+
+        <label>Password</label>
+        <input type="password" id="password" minlength="8" required>
+
+        <label>Specialization</label>
+        <input type="text" id="specialization" required>
+
+        <label>Qualification</label>
+        <input type="text" id="qualification" required>
+
+        <label>Experience</label>
+        <input type="text" id="experience" placeholder="Example: 5 years" required>
+
+        <button type="submit">Register as Doctor</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <a href="doctor-login.html" class="back">
+        Already registered? Doctor Login
+    </a>
+
+</div>
+
+<script>
+document.getElementById("doctorForm").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const message = document.getElementById("message");
+
+    const doctor = {
+        doctorName: document.getElementById("doctorName").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+        specialization: document.getElementById("specialization").value,
+        qualification: document.getElementById("qualification").value,
+        experience: document.getElementById("experience").value
+    };
+
+    try {
+        const response = await fetch("/api/doctors/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(doctor)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            message.style.color = "green";
+            message.textContent = "Doctor registered successfully!";
+            document.getElementById("doctorForm").reset();
+        } else {
+            message.style.color = "red";
+            message.textContent = result.message || "Registration failed";
+        }
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = "Server error. Please try again.";
+    }
+
+});
+</script>
+
+</body>
+</html>

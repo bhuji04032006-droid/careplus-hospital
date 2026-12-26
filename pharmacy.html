@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarePlus - Pharmacy Support</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f8f7ff;
+    color: #292044;
+}
+
+header {
+    background: white;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px #ddd;
+}
+
+.logo {
+    color: #7045c5;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+nav a {
+    text-decoration: none;
+    color: #333;
+    margin-left: 20px;
+}
+
+.hero {
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.hero h1 {
+    color: #55339b;
+    font-size: 34px;
+}
+
+.hero p {
+    color: #666;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    padding: 20px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px #e3dcf5;
+    text-align: center;
+}
+
+.card h3 {
+    color: #7045c5;
+}
+
+.card p {
+    color: #666;
+    line-height: 1.6;
+}
+
+.form-box {
+    background: white;
+    max-width: 550px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #e3dcf5;
+}
+
+.form-box h2 {
+    color: #55339b;
+    text-align: center;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 20px;
+    background: #7045c5;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #55339b;
+}
+
+button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+    color: #55339b;
+}
+
+footer {
+    background: #55339b;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+@media(max-width:600px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CarePlus</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="doctors.html">Doctors</a>
+        <a href="appointment.html">Appointment</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>💊 Pharmacy Support</h1>
+    <p>Get assistance with prescribed medicines and pharmacy services.</p>
+</section>
+
+<div class="container">
+
+<div class="cards">
+
+    <div class="card">
+        <h3>💊 Medicine Availability</h3>
+        <p>Send a medicine name to enquire about its availability at our pharmacy.</p>
+    </div>
+
+    <div class="card">
+        <h3>📋 Prescription Assistance</h3>
+        <p>Get help with understanding your doctor's prescription.</p>
+    </div>
+
+    <div class="card">
+        <h3>🚚 Home Delivery Enquiry</h3>
+        <p>Contact our pharmacy to enquire about home delivery options.</p>
+    </div>
+
+    <div class="card">
+        <h3>📞 Pharmacy Support</h3>
+        <p>Submit your enquiry and our pharmacy team can contact you.</p>
+    </div>
+
+</div>
+
+<div class="form-box">
+
+<h2>Medicine Enquiry Form</h2>
+
+<form id="pharmacyForm">
+
+<label>Patient Name</label>
+<input type="text" id="name" placeholder="Enter your name" required>
+
+<label>Email Address</label>
+<input type="email" id="email" placeholder="Enter your email" required>
+
+<label>Phone Number</label>
+<input type="tel" id="phone" placeholder="Enter phone number" required>
+
+<label>Medicine Name</label>
+<input type="text" id="medicine" placeholder="Enter medicine name" required>
+
+<label>Enquiry Type</label>
+<select id="enquiry" required>
+    <option value="">Select Enquiry</option>
+    <option>Medicine Availability</option>
+    <option>Prescription Assistance</option>
+    <option>Home Delivery Enquiry</option>
+    <option>Other Pharmacy Support</option>
+</select>
+
+<label>Additional Details</label>
+<textarea id="details" rows="4" placeholder="Enter your enquiry details"></textarea>
+
+<button type="submit">Submit Enquiry</button>
+
+<p id="message"></p>
+
+</form>
+
+</div>
+</div>
+
+<footer>
+    <p>© 2026 CarePlus Hospital. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+document.getElementById("pharmacyForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const enquiry = {
+        patientName: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        medicineName: document.getElementById("medicine").value.trim(),
+        enquiryType: document.getElementById("enquiry").value,
+        details: document.getElementById("details").value.trim()
+    };
+
+    const message = document.getElementById("message");
+    const button = document.querySelector("#pharmacyForm button");
+
+    try {
+
+        button.disabled = true;
+        button.textContent = "Submitting...";
+
+        const response = await fetch("/api/pharmacy", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(enquiry)
+        });
+
+        if (!response.ok) {
+            throw new Error("Submission failed");
+        }
+
+        message.textContent =
+            "Your pharmacy enquiry has been submitted successfully!";
+
+        document.getElementById("pharmacyForm").reset();
+
+    } catch (error) {
+
+        message.textContent =
+            "Unable to submit enquiry. Please try again.";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Submit Enquiry";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

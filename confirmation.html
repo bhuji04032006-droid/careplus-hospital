@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarePlus - Appointment Confirmation</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+body {
+    margin: 0;
+    padding: 25px 15px;
+    background: #f5f0ff;
+    color: #292044;
+}
+.container {
+    max-width: 600px;
+    margin: 35px auto;
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #ddd;
+}
+.success {
+    text-align: center;
+    color: #15945b;
+}
+.success-icon {
+    width: 75px;
+    height: 75px;
+    margin: auto;
+    border-radius: 50%;
+    background: #d1fae5;
+    color: #047857;
+    font-size: 45px;
+    line-height: 75px;
+}
+h1 {
+    color: #7045c5;
+    text-align: center;
+}
+h2 {
+    color: #7045c5;
+    font-size: 20px;
+}
+.details {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f8f7ff;
+    border-radius: 10px;
+}
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5def5;
+}
+.detail-row:last-child {
+    border-bottom: none;
+}
+.detail-row span:first-child {
+    color: #666;
+}
+.detail-row span:last-child {
+    font-weight: bold;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.status {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: #fff0c2;
+    color: #b77900;
+}
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 15px;
+    background: #7045c5;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+}
+.home {
+    background: #eee8fa;
+    color: #7045c5;
+}
+.note {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    margin-top: 20px;
+}
+#message {
+    text-align: center;
+    color: #7045c5;
+    font-size: 14px;
+    margin-top: 12px;
+}
+@media print {
+    body { background: white; padding: 0; }
+    .container { box-shadow: none; margin: 0 auto; }
+    button, .note, #message { display: none; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="success">
+        <div class="success-icon">✓</div>
+        <h1>Appointment Booked!</h1>
+        <p>Your appointment request has been submitted successfully.</p>
+    </div>
+
+    <div class="details">
+        <h2>Appointment Details</h2>
+
+        <div class="detail-row">
+            <span>Appointment ID</span>
+            <span id="appointmentId">Loading...</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Patient Name</span>
+            <span id="patientName"></span>
+        </div>
+
+        <div class="detail-row">
+            <span>Email</span>
+            <span id="email"></span>
+        </div>
+
+        <div class="detail-row">
+            <span>Phone</span>
+            <span id="phone"></span>
+        </div>
+
+        <!-- LOCATION ADDED -->
+        <div class="detail-row">
+            <span>Location</span>
+            <span id="location"></span>
+        </div>
+
+        <div class="detail-row">
+            <span>Department</span>
+            <span id="department"></span>
+        </div>
+
+        <div class="detail-row">
+            <span>Doctor</span>
+            <span id="doctor"></span>
+        </div>
+
+        <div class="detail-row">
+            <span>Date</span>
+            <span id="date"></span>
+        </div>
+
+        <div class="detail-row">
+            <span>Time</span>
+            <span id="time"></span>
+        </div>
+
+        <div class="detail-row">
+            <span>Reason</span>
+            <span id="reason"></span>
+        </div>
+
+        <div class="detail-row">
+            <span>Appointment Status</span>
+            <span id="status" class="status">Pending</span>
+        </div>
+    </div>
+
+    <button onclick="window.print()">Print Appointment</button>
+
+    <button id="refreshButton" onclick="refreshStatus()">
+        Refresh Appointment Status
+    </button>
+
+    <button class="home" onclick="window.location.href='index.html'">
+        Back to Home
+    </button>
+
+    <p id="message"></p>
+    <p class="note">
+        Please keep your appointment details for future reference.
+    </p>
+</div>
+
+<script>
+const appointment = JSON.parse(
+    sessionStorage.getItem("careplusAppointment") || "null"
+);
+
+function show(id, value) {
+    const element = document.getElementById(id);
+    if (element) {
+        element.textContent = value || "-";
+    }
+}
+
+function displayAppointment() {
+    show("appointmentId", appointment.id);
+    show("patientName", appointment.patientName);
+    show("email", appointment.email);
+    show("phone", appointment.phone);
+    show("location", appointment.location);
+    show("department", appointment.department);
+    show("doctor", appointment.doctor);
+    show("date", appointment.appointmentDate);
+    show("time", appointment.appointmentTime);
+    show("reason", appointment.reason);
+
+    const statusElement = document.getElementById("status");
+    const status = appointment.status || "Pending";
+
+    statusElement.textContent = status;
+
+    const colors = {
+        Pending: ["#fff0c2", "#b77900"],
+        Approved: ["#d1fae5", "#047857"],
+        Rejected: ["#fee2e2", "#dc2626"]
+    };
+
+    const color = colors[status] || colors.Pending;
+    statusElement.style.backgroundColor = color[0];
+    statusElement.style.color = color[1];
+}
+
+async function refreshStatus() {
+    if (!appointment) return;
+
+    const button = document.getElementById("refreshButton");
+    const message = document.getElementById("message");
+
+    button.disabled = true;
+    button.textContent = "Refreshing...";
+
+    try {
+        const response = await fetch("/api/appointments", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+
+        const appointments = await response.json();
+
+        const saved = appointments.find(a =>
+            String(a.id) === String(appointment.id)
+        );
+
+        if (saved) {
+            appointment.id = saved.id;
+            appointment.location =
+                saved.location || appointment.location;
+            appointment.status = saved.status || "Pending";
+
+            sessionStorage.setItem(
+                "careplusAppointment",
+                JSON.stringify(appointment)
+            );
+
+            displayAppointment();
+            message.textContent = "Appointment details updated!";
+        } else {
+            message.textContent = "Appointment not found.";
+        }
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = "Unable to connect to server.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Refresh Appointment Status";
+    }
+}
+
+if (appointment) {
+    displayAppointment();
+    refreshStatus();
+} else {
+    document.querySelector(".container").innerHTML =
+        "<h1>Appointment Details Not Found</h1>" +
+        "<button onclick=\"location.href='appointment.html'\">" +
+        "Book an appointment</button>";
+}
+</script>
+
+</body>
+</html>

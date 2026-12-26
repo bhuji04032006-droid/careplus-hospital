@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarePlus - Appointment Reminder</title>
+
+<style>
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+body {
+    margin: 0;
+    background: #f8f7ff;
+    color: #292044;
+}
+
+header {
+    background: #6842a6;
+    color: white;
+    padding: 20px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 { margin: 0; }
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 18px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+h1 { color: #55318e; }
+
+.card {
+    background: white;
+    padding: 25px;
+    margin: 20px 0;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px #ddd;
+}
+
+.appointment {
+    border-left: 5px solid #6842a6;
+}
+
+.details {
+    line-height: 2;
+}
+
+button {
+    background: #6842a6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button:hover { background: #4d2c82; }
+
+.message {
+    color: #55318e;
+    font-weight: bold;
+}
+
+@media(max-width:600px) {
+    header { flex-direction: column; gap: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>CarePlus</h2>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="patient-dashboard.html">Dashboard</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1>Appointment Reminder</h1>
+    <p>Check your upcoming hospital appointments.</p>
+
+    <div class="card">
+        <h2>Upcoming Appointments</h2>
+        <div id="appointmentList">Loading appointments...</div>
+        <p class="message" id="message"></p>
+    </div>
+
+</div>
+
+<script>
+async function loadReminders() {
+    const list = document.getElementById("appointmentList");
+
+    try {
+        const response = await fetch("/api/appointments");
+
+        if (!response.ok) {
+            throw new Error("Unable to load appointments");
+        }
+
+        const appointments = await response.json();
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const upcoming = appointments.filter(a => {
+            const date = new Date(a.appointmentDate + "T00:00:00");
+            return date >= today && a.status !== "Rejected";
+        });
+
+        list.innerHTML = "";
+
+        if (upcoming.length === 0) {
+            list.textContent = "No upcoming appointments found.";
+            return;
+        }
+
+        upcoming.forEach(a => {
+            const card = document.createElement("div");
+            card.className = "card appointment";
+
+            const title = document.createElement("h3");
+            title.textContent = a.doctor || "Doctor";
+
+            const details = document.createElement("div");
+            details.className = "details";
+
+            [
+                "Patient: " + (a.patientName || "-"),
+                "Department: " + (a.department || "-"),
+                "Date: " + (a.appointmentDate || "-"),
+                "Time: " + (a.appointmentTime || "-"),
+                "Status: " + (a.status || "Pending")
+            ].forEach(value => {
+                const line = document.createElement("p");
+                line.textContent = value;
+                details.appendChild(line);
+            });
+
+            const button = document.createElement("button");
+            button.textContent = "Set Reminder";
+
+            button.onclick = () => {
+                if ("Notification" in window) {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === "granted") {
+                            new Notification("CarePlus Appointment Reminder", {
+                                body: "Your appointment with " +
+                                      (a.doctor || "the doctor") +
+                                      " is on " + a.appointmentDate +
+                                      " at " + a.appointmentTime
+                            });
+                            document.getElementById("message").textContent =
+                                "Reminder notification sent!";
+                        } else {
+                            document.getElementById("message").textContent =
+                                "Please allow notifications in your browser.";
+                        }
+                    });
+                } else {
+                    document.getElementById("message").textContent =
+                        "Notifications are not supported in this browser.";
+                }
+            };
+
+            card.appendChild(title);
+            card.appendChild(details);
+            card.appendChild(button);
+            list.appendChild(card);
+        });
+
+    } catch (error) {
+        list.textContent = "Unable to load appointments. Please login.";
+    }
+}
+
+loadReminders();
+</script>
+
+</body>
+</html>

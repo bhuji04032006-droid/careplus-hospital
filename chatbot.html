@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarePlus - AI Hospital Buddy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f8f7ff;
+    color: #292044;
+}
+
+header {
+    background: #6842a6;
+    color: white;
+    padding: 20px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 { margin: 0; }
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 18px;
+}
+
+.container {
+    max-width: 750px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+h1 { color: #55318e; }
+
+.chat-box {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #ddd;
+    overflow: hidden;
+}
+
+.chat-header {
+    background: #6842a6;
+    color: white;
+    padding: 18px;
+}
+
+.chat-header h3 { margin: 0; }
+
+.chat-area {
+    height: 400px;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.message {
+    padding: 12px 16px;
+    margin: 12px 0;
+    border-radius: 12px;
+    max-width: 85%;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.bot {
+    background: #eee8fa;
+    color: #292044;
+}
+
+.user {
+    background: #6842a6;
+    color: white;
+    margin-left: auto;
+}
+
+.quick-questions {
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.quick-questions button {
+    background: #eee8fa;
+    color: #55318e;
+    border: 1px solid #d8c8f1;
+    padding: 9px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.input-area {
+    display: flex;
+    padding: 15px;
+    gap: 10px;
+    border-top: 1px solid #eee;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.send-btn {
+    background: #6842a6;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.note {
+    font-size: 12px;
+    color: #777;
+    padding: 0 18px 15px;
+}
+
+@media(max-width:600px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .chat-area { height: 350px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>CarePlus</h2>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="appointment.html">Appointment</a>
+        <a href="pharmacy.html">Pharmacy</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1>AI Hospital Buddy</h1>
+    <p>Your virtual hospital assistant.</p>
+
+    <div class="chat-box">
+
+        <div class="chat-header">
+            <h3>CarePlus Assistant</h3>
+            <small>Online Assistant</small>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+            <div class="message bot">
+                Hello! Welcome to CarePlus Hospital. 👋
+                <br>How can I help you today?
+            </div>
+        </div>
+
+        <div class="quick-questions">
+            <button onclick="quickAsk('How can I book an appointment?')">
+                Book Appointment
+            </button>
+
+            <button onclick="quickAsk('What doctors are available?')">
+                Doctors
+            </button>
+
+            <button onclick="quickAsk('Tell me about pharmacy')">
+                Pharmacy
+            </button>
+
+            <button onclick="quickAsk('How can I contact the hospital?')">
+                Contact
+            </button>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="userInput"
+                placeholder="Type your question..."
+                onkeydown="if(event.key==='Enter') sendMessage()">
+
+            <button class="send-btn" onclick="sendMessage()">
+                Send
+            </button>
+        </div>
+
+        <p class="note">
+            This is a basic demo assistant, not a real AI medical service.
+            For medical emergencies, contact emergency services.
+        </p>
+
+    </div>
+</div>
+
+<script>
+function addMessage(message, type) {
+    const chatArea = document.getElementById("chatArea");
+    const div = document.createElement("div");
+
+    div.className = "message " + type;
+    div.textContent = message;
+
+    chatArea.appendChild(div);
+    chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function getReply(question) {
+    const q = question.toLowerCase();
+
+    if (q.includes("appointment") || q.includes("book")) {
+        return "You can book an appointment through our Appointment page. Open the Book Appointment section.";
+    }
+
+    if (q.includes("doctor") || q.includes("specialist")) {
+        return "Our doctors include Dr. Arun Kumar (General Physician), Dr. Ravi Shankar (Cardiologist), Dr. Priya (Dermatologist), and Dr. Karthik (Orthopedic Specialist).";
+    }
+
+    if (q.includes("pharmacy") || q.includes("medicine")) {
+        return "Visit our Pharmacy page to send a medicine availability enquiry or request pharmacy assistance.";
+    }
+
+    if (q.includes("contact") || q.includes("phone") || q.includes("address")) {
+        return "Please contact the hospital using the official contact details provided by your hospital administration.";
+    }
+
+    if (q.includes("hello") || q.includes("hi")) {
+        return "Hello! Welcome to CarePlus. How can I assist you?";
+    }
+
+    if (q.includes("thank")) {
+        return "You're welcome! Thank you for choosing CarePlus.";
+    }
+
+    if (q.includes("time") || q.includes("timing")) {
+        return "Please check the hospital's official working hours with the reception.";
+    }
+
+    if (q.includes("emergency") || q.includes("chest pain") || q.includes("breathing")) {
+        return "If this may be a medical emergency, contact local emergency services or go to the nearest emergency department immediately.";
+    }
+
+    return "I'm a basic CarePlus demo assistant. I can help with appointments, doctors, pharmacy and hospital contact information.";
+}
+
+function sendMessage() {
+    const input = document.getElementById("userInput");
+    const question = input.value.trim();
+
+    if (question === "") return;
+
+    addMessage(question, "user");
+    input.value = "";
+
+    setTimeout(() => {
+        addMessage(getReply(question), "bot");
+    }, 400);
+}
+
+function quickAsk(question) {
+    document.getElementById("userInput").value = question;
+    sendMessage();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarePlus - Our Doctors</title>
+<style>
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+body { margin: 0; background: #f8f7ff; color: #292044; }
+header {
+    background: white;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.logo { color: #7045c5; font-size: 25px; font-weight: bold; }
+nav a { margin-left: 20px; text-decoration: none; color: #333; }
+h1 { text-align: center; color: #55339b; margin-top: 40px; }
+.doctors {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 40px 8%;
+}
+.card {
+    background: white;
+    width: 260px;
+    padding: 30px;
+    text-align: center;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #e3dcf5;
+}
+.avatar { font-size: 55px; }
+.card h2 { color: #7045c5; font-size: 21px; }
+.card p { color: #666; }
+button {
+    background: #7045c5;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+a { text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">CarePlus</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="appointment.html">Appointment</a>
+    </nav>
+</header>
+
+<h1>Our Specialist Doctors</h1>
+
+<section class="doctors">
+    <div class="card">
+        <div class="avatar">👨‍⚕️</div>
+        <h2>Dr. Arun Kumar</h2>
+        <p>General Physician</p>
+        <p>Experience: 10 Years</p>
+        <a href="appointment.html"><button>Book Appointment</button></a>
+    </div>
+
+    <div class="card">
+        <div class="avatar">👩‍⚕️</div>
+        <h2>Dr. Priya</h2>
+        <p>Cardiologist</p>
+        <p>Experience: 8 Years</p>
+        <a href="appointment.html"><button>Book Appointment</button></a>
+    </div>
+
+    <div class="card">
+        <div class="avatar">👨‍⚕️</div>
+        <h2>Dr. Rahul</h2>
+        <p>Dermatologist</p>
+        <p>Experience: 7 Years</p>
+        <a href="appointment.html"><button>Book Appointment</button></a>
+    </div>
+</section>
+
+</body>
+</html>
